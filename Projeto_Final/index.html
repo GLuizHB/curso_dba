@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StackIA - Catálogo Profissional</title>
+    <!-- Ícones (usando FontAwesome para os ícones de banco de dados, externo e chat) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Arquivo CSS Externo -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- CABEÇALHO (Header) -->
+    <header class="main-header">
+        <div class="container header-content">
+            <div class="logo-area">
+                <!-- Ícone StackIA (representado por um quadrado azul) -->
+                <div class="logo-icon">IA</div>
+                <div class="logo-text">
+                    <h1>StackIA</h1>
+                    <p>Catálogo Profissional</p>
+                </div>
+            </div>
+            
+            <!-- BARRA DE PESQUISA -->
+            <div class="search-container">
+                <input type="text" placeholder="Pesquisar por nome, categoria ou descrição...">
+                <button class="search-btn"><i class="fas fa-search"></i></button>
+            </div>
+
+            <!-- LINKS DA DIREITA -->
+            <nav class="right-nav">
+                <a href="#">Front-end</a>
+                <a href="#">Back-end</a>
+                <a href="#">ML</a>
+                <a href="#">GPT & LLMs</a>
+                <a href="#">Skills</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- BARRA DE CATEGORIAS (Pills) -->
+    <div class="categories-bar">
+        <div class="container pills-container">
+            <button class="pill active">Front-end</button>
+            <button class="pill">Back-end</button>
+            <button class="pill">Machine Learning</button>
+            <button class="pill">Deep Learning</button>
+            <button class="pill">Visão Computacional</button>
+            <button class="pill">PLN</button>
+            <button class="pill">GPT & LLMs</button>
+            <button class="pill">Agentes Autônomos</button>
+            <button class="pill">Orquestradores</button>
+            <button class="pill">Soft Skills</button>
+            <button class="pill">Heart Skills</button>
+        </div>
+    </div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="container">
+        <!-- Título Principal -->
+        <section class="hero-section">
+            <h2>Ecossistema de Stacks e Inteligência Artificial</h2>
+            <p>Explore tecnologias modernas, frameworks, modelos e competências organizadas por especialidade.</p>
+        </section>
+
+        <!-- SEÇÃO: FRONT-END -->
+        <section class="tech-section">
+            <div class="section-title">
+                <!-- Ícone simplificado de monitor -->
+                <span class="title-icon front-end-icon"></span>
+                <h3>Front-end</h3>
+            </div>
+
+            <div class="cards-grid">
+                <!-- Card 1: React -->
+                <div class="card">
+                    <div class="card-header">
+                        <!-- Logo React (Svg simplificado) -->
+                        <svg class="tech-logo" viewBox="-11.5 -10.23174 23 20.46348">
+                          <title>React Logo</title>
+                          <circle cx="0" cy="0" r="2.05" fill="#61dafb"/>
+                          <g stroke="#61dafb" stroke-width="1" fill="none">
+                            <ellipse rx="11" ry="4.2"/>
+                            <ellipse rx="11" ry="4.2" transform="rotate(60)"/>
+                            <ellipse rx="11" ry="4.2" transform="rotate(120)"/>
+                          </g>
+                        </svg>
+                        <span class="tag tag-front">FRONT-END</span>
+                    </div>
+                    <h4>React</h4>
+                    <p>Biblioteca JavaScript declarativa para construção de interfaces reativas baseadas em componentes.</p>
+                    <a href="#" class="btn-access">Acessar <i class="fas fa-external-link-alt"></i></a>
+                </div>
+
+                <!-- Card 2: Vue.js -->
+                <div class="card">
+                    <div class="card-header">
+                        <!-- Logo Vue.js (Svg simplificado) -->
+                        <svg class="tech-logo" viewBox="0 0 256 221" version="1.1" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid">
+                            <g><polygon fill="#41B883" points="256 0 128 220.8 0 0 48.3 0 128 137.9 207.7 0"></polygon>
+                            <polygon fill="#35495E" points="207.7 0 128 137.9 48.3 0 82.8 0 128 78.4 173.2 0"></polygon></g>
+                        </svg>
+                        <span class="tag tag-front">FRONT-END</span>
+                    </div>
+                    <h4>Vue.js</h4>
+                    <p>Framework progressivo para a construção de interfaces de usuário acessíveis, performáticas e versáteis.</p>
+                    <a href="#" class="btn-access">Acessar <i class="fas fa-external-link-alt"></i></a>
+                </div>
+
+                <!-- Card 3: Tailwind CSS -->
+                <div class="card">
+                    <div class="card-header">
+                        <!-- Ícone genérico de ondas para Tailwind -->
+                        <div class="tech-logo tailwind-icon">≈</div>
+                        <span class="tag tag-front">FRONT-END</span>
+                    </div>
+                    <h4>Tailwind CSS</h4>
+                    <p>Framework CSS utility-first projetado para acelerar o desenvolvimento de UIs modernas e responsivas.</p>
+                    <a href="#" class="btn-access">Acessar <i class="fas fa-external-link-alt"></i></a>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: BACK-END -->
+        <section class="tech-section">
+            <div class="section-title">
+                <!-- Ícone simplificado de Banco de Dados -->
+                <span class="title-icon back-end-icon">
+                    <i class="fas fa-database"></i>
+                </span>
+                <h3>Back-end</h3>
+            </div>
+
+            <div class="cards-grid">
+                <!-- Card 1: FastAPI -->
+                <div class="card">
+                    <div class="card-header">
+                        <!-- Logo FastAPI (Simplificado com o raio) -->
+                        <div class="tech-logo fastapi-logo">
+                            <span>F</span><i class="fas fa-bolt"></i>
+                        </div>
+                        <span class="tag tag-back">BACK-END</span>
+                    </div>
+                    <h4>FastAPI</h4>
+                    <p>Framework web moderno em Python de alta performance para construção de APIs assíncronas com OpenAPI.</p>
+                    <a href="#" class="btn-access">Acessar <i class="fas fa-external-link-alt"></i></a>
+                </div>
+
+                <!-- Card 2: Node.js -->
+                <div class="card">
+                    <div class="card-header">
+                        <!-- Logo Node.js (Ícone hexagonal verde simplificado) -->
+                        <div class="tech-logo nodejs-logo">⬢</div>
+                        <span class="tag tag-back">BACK-END</span>
+                    </div>
+                    <h4>Node.js</h4>
+                    <p>Ambiente de execução JavaScript server-side baseado no motor V8 para serviços escaláveis.</p>
+                    <a href="#" class="btn-access">Acessar <i class="fas fa-external-link-alt"></i></a>
+                </div>
+
+                <!-- Card 3: PostgreSQL -->
+                <div class="card">
+                    <div class="card-header">
+                        <!-- Ícone genérico de Banco de Dados -->
+                        <div class="tech-logo postgres-icon">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <span class="tag tag-back">BACK-END</span>
+                    </div>
+                    <h4>PostgreSQL</h4>
+                    <p>Sistema gerenciador de banco de dados relacional e objeto-relacional de código aberto extremamente robusto.</p>
+                    <a href="#" class="btn-access">Acessar <i class="fas fa-external-link-alt"></i></a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ÍCONE FLUTUANTE DE CHAT -->
+    <div class="chat-floating-icon">
+        <i class="fas fa-comments"></i>
+    </div>
+
+</body>
+</html>

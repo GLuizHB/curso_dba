@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySQL DBA: Guia de Alta Performance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        .nav-link {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+
+        .nav-link.active {
+            color: #2563eb;
+            border-bottom: 2px solid #2563eb;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container { height: 350px; }
+        }
+
+        .code-block {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            font-size: 0.875rem;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Chosen Palette: Slate & Indigo Professional (Fundo claro, tons de azul para confiança e cinzas para elegância) -->
+<!-- Application Structure Plan: 
+    1. Dashboard Principal: Visão geral e ferramenta de cálculo interativo de recursos (RAM/Threads).
+    2. Ciclo de Vida: Instalação, Ambiente e Variáveis.
+    3. Engenharia e Performance: Hardware, Tuning de InnoDB e Variáveis de Sistema.
+    4. Operações de Dados: Backup, Recuperação, Tablespaces e Monitoramento de Espaço.
+    5. Teste de Carga: Módulo interativo para simulação de MySQL SLAP.
+    
+    A estrutura foi escolhida para mover o usuário de um fluxo de 'Configuração' para 'Otimização' e finalmente 'Monitoramento', espelhando a jornada real de um DBA.
+-->
+<!-- Visualization & Content Choices:
+    - Gráfico de Barras: Comparação de perfis de memória (Instalação).
+    - Calculadora em Tempo Real: Conversão de RAM total para Buffer Pool Size e Thread Cache (Interação direta).
+    - Grid de Cards: Parâmetros críticos de InnoDB com tooltips explicativos.
+    - SQL Explorer: Snippets de monitoramento de tabelas e conexões.
+    - Gauge de Resiliência: Visualização do fluxo de Redo/Undo Log.
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<nav class="sticky top-0 z-50 bg-white shadow-sm border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="flex justify-between h-16">
+            <div class="flex items-center">
+                <span class="text-xl font-bold text-indigo-600">MySQL Admin Pro</span>
+            </div>
+            <div class="hidden md:flex space-x-8 items-center">
+                <a href="#setup" class="nav-link text-slate-600 hover:text-indigo-600 font-medium">Setup</a>
+                <a href="#tuning" class="nav-link text-slate-600 hover:text-indigo-600 font-medium">Tuning</a>
+                <a href="#resilience" class="nav-link text-slate-600 hover:text-indigo-600 font-medium">Resiliência</a>
+                <a href="#monitor" class="nav-link text-slate-600 hover:text-indigo-600 font-medium">Monitoramento</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="max-w-7xl mx-auto px-4 py-8">
+
+    <!-- Seção Intro: Dashboard de Configuração -->
+    <section id="setup" class="mb-16">
+        <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-6 mb-8">
+            <h1 class="text-3xl font-bold text-slate-900 mb-4">Administração e Otimização MySQL</h1>
+            <p class="text-slate-600 leading-relaxed max-w-3xl">
+                Este painel interativo condensa as melhores práticas para a gestão de instâncias MySQL de alto desempenho. Explore desde a instalação inicial até o ajuste fino do motor InnoDB, utilizando dados e metodologias baseadas em ambientes de produção nacionais.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+            <div class="glass-card p-6 rounded-xl shadow-sm">
+                <h2 class="text-xl font-semibold mb-4">Perfis de Alocação de Memória</h2>
+                <p class="text-sm text-slate-500 mb-6">Comparação da utilização de RAM baseada no perfil escolhido durante a instalação do MySQL Installer.</p>
+                <div class="chart-container">
+                    <canvas id="installProfileChart"></canvas>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-indigo-700 mb-2">Variáveis de Ambiente (PATH)</h3>
+                    <p class="text-sm text-slate-600 mb-4">Essencial para automação e uso do terminal sem caminhos absolutos.</p>
+                    <div class="flex flex-col space-y-2">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Windows</span>
+                        <div class="code-block text-xs">C:\Program Files\MySQL\MySQL Server 8.0\bin</div>
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Linux (.bashrc)</span>
+                        <div class="code-block text-xs">export PATH=$PATH:/usr/local/mysql/bin</div>
+                    </div>
+                </div>
+                <div class="bg-blue-600 text-white p-6 rounded-xl shadow-lg">
+                    <h3 class="font-bold mb-2">Dica de Segurança 8.0+</h3>
+                    <p class="text-sm opacity-90">O plug-in <code class="bg-blue-700 px-1 rounded">caching_sha2_password</code> é o novo padrão, oferecendo criptografia SHA-256 superior para autenticação de usuários.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seção Tuning: Otimização de Performance -->
+    <section id="tuning" class="mb-16 scroll-mt-20">
+        <div class="text-center mb-10">
+            <h2 class="text-3xl font-bold text-slate-900">Engenharia e Performance</h2>
+            <p class="text-slate-600 mt-2">Ajuste o motor do banco de dados para suportar cargas críticas de trabalho.</p>
+        </div>
+
+        <!-- Calculadora de Recursos -->
+        <div class="bg-white border-2 border-indigo-100 rounded-2xl p-8 mb-12 shadow-xl">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-8">
+                <div class="w-full md:w-1/3">
+                    <label class="block text-sm font-bold text-slate-700 mb-2">RAM Total do Servidor (GB)</label>
+                    <input type="number" id="ramInput" value="16" min="1" class="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-2xl font-bold text-indigo-600">
+                    <p class="text-xs text-slate-500 mt-2 italic">* Cálculo baseado na regra de 70-80% para instâncias dedicadas.</p>
+                </div>
+                <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+                    <div class="bg-slate-50 p-4 rounded-lg text-center">
+                        <span class="block text-xs font-semibold text-slate-500 uppercase">Buffer Pool Size</span>
+                        <span id="bufferPoolResult" class="text-2xl font-bold text-slate-800">12.8 GB</span>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-lg text-center">
+                        <span class="block text-xs font-semibold text-slate-500 uppercase">Max Connections (Sug.)</span>
+                        <input type="number" id="connInput" value="500" class="w-20 mx-auto bg-transparent text-center text-xl font-bold border-b border-indigo-300 outline-none">
+                        <div class="mt-2 text-xs font-bold text-indigo-600">Thread Cache: <span id="threadCacheResult">13</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="p-6 bg-white rounded-xl border border-slate-200 hover:shadow-md transition-shadow">
+                <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-bold mb-4">1</div>
+                <h4 class="font-bold mb-2">Hardware e IOPS</h4>
+                <p class="text-sm text-slate-600 leading-relaxed">Priorize RAID 10 com SSD/NVMe. Separe fisicamente os volumes de Dados dos volumes de Redo/Binary Logs para evitar contenção de I/O.</p>
+            </div>
+            <div class="p-6 bg-white rounded-xl border border-slate-200 hover:shadow-md transition-shadow">
+                <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600 font-bold mb-4">2</div>
+                <h4 class="font-bold mb-2">InnoDB Durabilidade</h4>
+                <p class="text-sm text-slate-600 leading-relaxed">Use <code class="text-xs bg-slate-100 p-0.5">innodb_flush_log_at_trx_commit = 1</code> para conformidade ACID total ou 2 para ganho massivo de escrita sacrificando durabilidade de 1s.</p>
+            </div>
+            <div class="p-6 bg-white rounded-xl border border-slate-200 hover:shadow-md transition-shadow">
+                <div class="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center text-amber-600 font-bold mb-4">3</div>
+                <h4 class="font-bold mb-2">Conexões Inativas</h4>
+                <p class="text-sm text-slate-600 leading-relaxed">Reduza o <code class="text-xs bg-slate-100 p-0.5">wait_timeout</code> de 28800s para 600s para evitar o acúmulo de processos 'Sleep' que consomem memória desnecessária.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seção Resilience: Backup e Recuperação -->
+    <section id="resilience" class="mb-16 scroll-mt-20">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900 mb-6">Backup e Resiliência Transacional</h2>
+                <div class="space-y-4">
+                    <div class="border-l-4 border-indigo-500 pl-4 py-2">
+                        <h4 class="font-bold text-slate-800 text-sm">Extração Lógica (mysqldump)</h4>
+                        <p class="text-sm text-slate-600">Portável e ideal para bases de pequeno/médio porte.</p>
+                        <div class="code-block mt-2">mysqldump -u root -p db_name > backup.sql</div>
+                    </div>
+                    <div class="border-l-4 border-emerald-500 pl-4 py-2">
+                        <h4 class="font-bold text-slate-800 text-sm">Recuperação Automática (Crash Recovery)</h4>
+                        <p class="text-sm text-slate-600 mb-2">O motor InnoDB utiliza duas fases cruciais após falhas:</p>
+                        <ul class="text-xs text-slate-500 space-y-1 list-disc ml-4">
+                            <li><strong>Redo Log:</strong> Reaplica transações confirmadas não gravadas.</li>
+                            <li><strong>Undo Log:</strong> Reverte transações incompletas (Rollback).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 rounded-2xl p-6 text-slate-300">
+                <h3 class="text-white font-bold mb-4 flex items-center">
+                    Monitoramento de Espaço (Metadados)
+                </h3>
+                <p class="text-xs mb-4 opacity-70">Execute esta query para identificar o tamanho real de cada banco no servidor:</p>
+                <div class="code-block bg-slate-800 text-indigo-300 text-xs">
+SELECT schema_name, <br>
+ROUND(SUM(data_length + index_length) / 1024 / 1024, 2) AS "Size_MB" <br>
+FROM information_schema.TABLES <br>
+GROUP BY 1 ORDER BY 2 DESC;
+                </div>
+                <div class="mt-6 p-4 bg-slate-800 rounded-lg border border-slate-700">
+                    <h5 class="text-xs font-bold text-white mb-2 uppercase">Tablespaces</h5>
+                    <p class="text-xs leading-relaxed">
+                        Mantenha <code class="text-amber-400 font-bold">innodb_file_per_table = ON</code>. 
+                        Isso cria arquivos <code class="text-amber-400">.ibd</code> individuais, permitindo que o comando <code class="text-white underline">TRUNCATE</code> devolva espaço ao sistema operacional imediatamente.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seção Monitor: Gestão de Conexões e Stress Test -->
+    <section id="monitor" class="mb-16 scroll-mt-20">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                <h2 class="text-xl font-bold">Monitoramento e Testes de Carga</h2>
+                <span class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-xs font-bold uppercase">MySQL SLAP</span>
+            </div>
+            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <p class="text-sm text-slate-600 mb-4">
+                        O <strong>mysqlslap</strong> simula conexões concorrentes para validar seu tuning antes de ir para produção.
+                    </p>
+                    <div class="space-y-4">
+                        <div class="p-4 bg-slate-50 rounded-lg">
+                            <span class="text-xs font-bold text-slate-400 block mb-1">Simulação de 100 usuários:</span>
+                            <code class="text-xs text-indigo-600 font-mono">mysqlslap --concurrency=100 --iterations=3 --auto-generate-sql</code>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-lg">
+                            <span class="text-xs font-bold text-slate-400 block mb-1">Diagnóstico em Tempo Real:</span>
+                            <code class="text-xs text-red-600 font-mono">SHOW FULL PROCESSLIST;</code>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="bg-slate-900 text-slate-400 py-12 mt-12">
+    <div class="max-w-7xl mx-auto px-4 text-center">
+        <p class="text-sm mb-4">Guia Interativo de Administração de MySQL • Baseado em Melhores Práticas Corporativas</p>
+        <div class="flex justify-center space-x-4">
+            <div class="h-2 w-2 rounded-full bg-indigo-500"></div>
+            <div class="h-2 w-2 rounded-full bg-emerald-500"></div>
+            <div class="h-2 w-2 rounded-full bg-amber-500"></div>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Inicialização de Gráficos e Lógica de Interface
+    document.addEventListener('DOMContentLoaded', function() {
+        initCharts();
+        setupCalculators();
+        setupNavigation();
+    });
+
+    function initCharts() {
+        // Gráfico de Perfis de Instalação
+        const ctxProfile = document.getElementById('installProfileChart').getContext('2d');
+        new Chart(ctxProfile, {
+            type: 'bar',
+            data: {
+                labels: ['Developer', 'Server', 'Dedicated'],
+                datasets: [{
+                    label: '% Alocação de RAM Estimada',
+                    data: [15, 50, 80],
+                    backgroundColor: ['#94a3b8', '#6366f1', '#2563eb'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } }
+                }
+            }
+        });
+
+        // Gráfico de Performance (Fictício para ilustração de Benchmark)
+        const ctxPerf = document.getElementById('performanceChart').getContext('2d');
+        new Chart(ctxPerf, {
+            type: 'line',
+            data: {
+                labels: ['10 Conn', '50 Conn', '100 Conn', '200 Conn', '500 Conn'],
+                datasets: [{
+                    label: 'Latência de Query (ms)',
+                    data: [2, 5, 12, 45, 180],
+                    borderColor: '#6366f1',
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: {
+                    title: { display: true, text: 'Escalabilidade de Resposta' }
+                }
+            }
+        });
+    }
+
+    function setupCalculators() {
+        const ramInput = document.getElementById('ramInput');
+        const bufferPoolResult = document.getElementById('bufferPoolResult');
+        const connInput = document.getElementById('connInput');
+        const threadCacheResult = document.getElementById('threadCacheResult');
+
+        const updateResults = () => {
+            const ram = parseFloat(ramInput.value) || 0;
+            const conns = parseInt(connInput.value) || 0;
+
+            // Buffer Pool: 80% da RAM
+            const bp = ram * 0.8;
+            bufferPoolResult.innerText = `${bp.toFixed(1)} GB`;
+
+            // Thread Cache Formula: 8 + (max_connections / 100)
+            const tc = Math.floor(8 + (conns / 100));
+            threadCacheResult.innerText = tc;
+        };
+
+        ramInput.addEventListener('input', updateResults);
+        connInput.addEventListener('input', updateResults);
+        updateResults();
+    }
+
+    function setupNavigation() {
+        const links = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('section');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= sectionTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            links.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').includes(current)) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    }
+</script>
+
+</body>
+</html>

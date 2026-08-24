@@ -1,0 +1,379 @@
+/* --- CONFIGURAÇÕES GERAIS --- */
+:root {
+    --primary-blue: #007bff;
+    --bg-light: #f8f9fa;
+    --text-main: #333;
+    --text-muted: #6c757d;
+    --border-color: #e0e0e0;
+    --card-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    --tag-front-bg: #e1f5fe;
+    --tag-front-text: #0277bd;
+    --tag-back-bg: #e8f5e9;
+    --tag-back-text: #2e7d32;
+    --body-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--body-font);
+    background-color: white;
+    color: var(--text-main);
+    line-height: 1.5;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* --- CABEÇALHO (Header) --- */
+.main-header {
+    background-color: white;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo-icon {
+    background-color: var(--primary-blue);
+    color: white;
+    font-weight: bold;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.logo-text h1 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #1a1a1a;
+}
+
+.logo-text p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: -3px;
+}
+
+.search-container {
+    flex: 1;
+    max-width: 500px;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-container input {
+    width: 100%;
+    padding: 10px 40px 10px 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    background-color: #f1f3f4;
+    font-size: 0.9rem;
+}
+
+.search-container input:focus {
+    outline: none;
+    background-color: white;
+    border-color: #b5b5b5;
+}
+
+.search-btn {
+    position: absolute;
+    right: 15px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.right-nav {
+    display: flex;
+    gap: 20px;
+    font-size: 0.9rem;
+    color: #5f6368;
+}
+
+.right-nav a:hover {
+    color: var(--primary-blue);
+}
+
+/* --- BARRA DE CATEGORIAS (Pills) --- */
+.categories-bar {
+    background-color: #f8f9fa;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.pills-container {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap; /* Permite quebrar linha em telas pequenas */
+}
+
+.pill {
+    background: white;
+    border: 1px solid var(--border-color);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    color: #5f6368;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+}
+
+.pill:hover {
+    background-color: #f1f3f4;
+}
+
+.pill.active {
+    background-color: var(--primary-blue);
+    color: white;
+    border-color: var(--primary-blue);
+}
+
+/* --- CONTEÚDO PRINCIPAL --- */
+.hero-section {
+    padding: 30px 0;
+}
+
+.hero-section h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.hero-section p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+/* --- SEÇÕES DE TECNOLOGIA --- */
+.tech-section {
+    margin-bottom: 40px;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.title-icon {
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.front-end-icon {
+    border: 2px solid var(--primary-blue);
+    border-radius: 4px;
+    position: relative;
+}
+.front-end-icon::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--primary-blue);
+    border-radius: 50%;
+    position: absolute;
+}
+
+.back-end-icon i {
+    color: #2e7d32; /* Verde */
+    font-size: 1.2rem;
+}
+
+.section-title h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+/* --- GRID DE CARDS --- */
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--card-shadow);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 15px;
+}
+
+/* Estilização básica para Logos (substitutos de imagem) */
+.tech-logo {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+/* Estilos de Fallback para ícones de texto */
+.tailwind-icon {
+    font-size: 2rem;
+    color: #38bdf8;
+    line-height: 1;
+}
+
+.fastapi-logo {
+    display: flex;
+    align-items: center;
+    color: #009688;
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+.fastapi-logo i { font-size: 1rem; margin-left: 2px; }
+
+.nodejs-logo {
+    color: #6cc24a;
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.postgres-icon i {
+    color: #336791;
+    font-size: 2rem;
+}
+
+.tag {
+    font-size: 0.7rem;
+    font-weight: bold;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.tag-front {
+    background-color: var(--tag-front-bg);
+    color: var(--tag-front-text);
+}
+
+.tag-back {
+    background-color: var(--tag-back-bg);
+    color: var(--tag-back-text);
+}
+
+.card h4 {
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+}
+
+.card p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    flex-grow: 1; /* Faz o texto ocupar o espaço e empurrar o botão para baixo */
+    margin-bottom: 20px;
+}
+
+.btn-access {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--primary-blue);
+    border-radius: 8px;
+    color: var(--primary-blue);
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+
+.btn-access:hover {
+    background-color: var(--primary-blue);
+    color: white;
+}
+
+.btn-access i {
+    font-size: 0.8rem;
+}
+
+/* ÍCONE FLUTUANTE DE CHAT */
+.chat-floating-icon {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background-color: #ff9800; /* Laranja do Chat */
+    color: white;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    cursor: pointer;
+    z-index: 200;
+}
+
+/* --- MEDIA QUERIES (Responsividade) --- */
+@media (max-width: 768px) {
+    .header-content {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .search-container {
+        order: 3; /* Move a busca para baixo do logo/nav */
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .right-nav {
+        gap: 10px;
+        font-size: 0.8rem;
+    }
+}
